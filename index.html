@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fichas de trayectoria educativa – Secundaria 2027</title>
+<meta name="claude:search" content="Aplicación para docentes de secundaria que completa la Ficha de Trayectoria Educativa del Estudiante (Anexo 3, Norma Técnica 2027 del Minedu). Se importa la lista por grado y sección, se llenan las secciones con textos prediseñados y competencias del CNEB, se marca como completada y se exporta a PDF por estudiante o por sección. Parecida a un registro auxiliar o libreta digital.">
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--tx:#1c2230;--mut:#5d6677;--bd:#d6dae3;--ac:#b3261e;--acbg:#fdeceb;--ok:#1a7f4b;--okbg:#e5f5ec;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171d;--card:#1e222b;--tx:#e8eaf0;--mut:#9aa3b5;--bd:#363c49;--ac:#ff8a80;--acbg:#3a2220;--ok:#5fd193;--okbg:#17321f}}
+:root[data-theme="dark"]{--bg:#14171d;--card:#1e222b;--tx:#e8eaf0;--mut:#9aa3b5;--bd:#363c49;--ac:#ff8a80;--acbg:#3a2220;--ok:#5fd193;--okbg:#17321f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:14px 18px;border-bottom:1px solid var(--bd);background:var(--card)}
+header h1{margin:0;font-size:18px}header p{margin:2px 0 0;color:var(--mut);font-size:13px}
+.wrap{display:grid;grid-template-columns:300px 1fr;gap:16px;padding:16px;max-width:1200px;margin:auto}
+@media(max-width:800px){.wrap{grid-template-columns:1fr;padding:10px}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 10px;color:var(--ac)}
+label.f{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input[type=text],input[type=number],select,textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{resize:vertical}
+button{font:inherit;font-weight:500;cursor:pointer;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:9px 14px;transition:all .18s ease;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+button:hover{border-color:var(--ac);transform:translateY(-1px);box-shadow:0 4px 10px rgba(0,0,0,.14)}
+button:active{transform:none;box-shadow:none}
+.dn{display:flex;align-items:center;gap:10px;padding:11px 14px;border:1.5px solid var(--ok);border-radius:10px;background:var(--okbg);color:var(--ok);cursor:pointer;font-weight:600}
+.dn input{width:19px;height:19px;accent-color:var(--ok);cursor:pointer}
+footer{text-align:center;padding:18px 12px 26px;color:var(--mut);font-size:13px;border-top:1px solid var(--bd);margin-top:8px}
+button.p{background:linear-gradient(135deg,#c62828,#8e1b1b);border-color:transparent;color:#fff;letter-spacing:.2px}
+button.p:hover{filter:brightness(1.12);border-color:transparent}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 4px;max-height:140px;overflow:auto}
+.chip{font-size:12px;font-weight:400;padding:4px 12px;border-radius:999px;background:var(--acbg);border:1px solid transparent;text-align:left;box-shadow:none}
+.chip:hover{transform:none;box-shadow:none}
+#list{max-height:46vh;overflow:auto;margin-top:8px}
+.st{display:flex;justify-content:space-between;gap:6px;width:100%;text-align:left;margin-bottom:4px;padding:7px 9px}
+.st.on{border-color:var(--ac);background:var(--acbg)}
+.tag{color:var(--ok);font-weight:600;white-space:nowrap}
+.op{display:inline-flex;align-items:center;gap:5px;margin:3px 14px 3px 0}
+table{width:100%;border-collapse:collapse}
+.tw{overflow-x:auto}
+td,th{border-bottom:1px solid var(--bd);padding:6px;vertical-align:top;text-align:left;font-size:14px}
+td select{width:78px}
+.ar td{background:var(--bg);font-weight:600}
+.mut{color:var(--mut);font-size:13px}
+#pend{padding:9px 12px;border-radius:8px;background:var(--acbg);font-size:13px;margin-bottom:10px}
+#pend.ok{background:var(--okbg);color:var(--ok)}
+#msg{position:sticky;bottom:10px;margin:0 16px;padding:9px 12px;border-radius:8px;background:var(--tx);color:var(--bg);display:none}
+</style>
+</head>
+<body>
+<header><h1>Ficha de Trayectoria Educativa – Secundaria</h1><p>Anexo N° 3 · Norma Técnica del Año Escolar 2027 (Minedu). Los datos se guardan en este navegador.</p></header>
+<div class="wrap">
+<aside>
+ <div class="card">
+  <h2>Grado y sección</h2>
+  <select id="grp"></select>
+  <div id="prog" class="mut" style="margin-top:6px"></div>
+  <div id="list"></div>
+  <div class="row" style="margin-top:8px">
+   <button class="p" id="expSec">Descargar PDF de toda la sección</button>
+  </div>
+  <button id="clr" style="margin-top:8px;width:100%">Vaciar este grupo</button>
+  <button id="clrAll" style="margin-top:8px;width:100%">Borrar todos los datos (empezar desde cero)</button>
+ </div>
+ <div class="card">
+  <h2>Importar lista de estudiantes</h2>
+  <button class="p" id="xl" style="width:100%">Importar archivo Excel (.xlsx, .xls)</button>
+  <input type="file" id="xf" accept=".xlsx,.xls,.xlsm,.xlsb,.xltx,.xltm,.csv" hidden>
+  <p class="mut">Cada hoja debe ser un grado y sección (ej.: “3A” o “3° B”) con columnas de apellidos y nombres.</p>
+  <div id="imres" class="mut"></div>
+  <p class="mut" style="margin-top:12px">O agrega una lista manualmente:</p>
+  <div class="row"><div><label class="f">Grado</label><select id="ig"><option>1°</option><option>2°</option><option>3°</option><option>4°</option><option>5°</option></select></div>
+  <div><label class="f">Sección</label><input type="text" id="is" placeholder="A" maxlength="3"></div></div>
+  <label class="f">Pega la lista (un estudiante por línea)</label>
+  <textarea id="it" rows="5" placeholder="APELLIDOS, Nombres"></textarea>
+  <button class="p" id="imp" style="margin-top:8px;width:100%">Agregar a la lista</button>
+ </div>
+</aside>
+<main id="main"><div class="card"><p>Importa una lista de estudiantes y selecciona uno para empezar la ficha.</p></div></main>
+</div>
+<footer>Desarrollado por el Lic. William Castro Ramos</footer>
+<div id="msg"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+const AREAS=[
+{n:"Matemática",c:["Resuelve problemas de cantidad","Resuelve problemas de regularidad, equivalencia y cambio","Resuelve problemas de forma, movimiento y localización","Resuelve problemas de gestión de datos e incertidumbre"]},
+{n:"Comunicación",c:["Se comunica oralmente en su lengua materna","Lee diversos tipos de textos escritos en su lengua materna","Escribe diversos tipos de textos en su lengua materna"]},
+{n:"Personal Social",c:["Construye su identidad","Convive y participa democráticamente"]},
+{n:"Ciencia y Tecnología",c:["Indaga mediante métodos científicos para construir sus conocimientos","Explica el mundo físico basándose en conocimientos sobre los seres vivos, materia y energía, biodiversidad, Tierra y universo","Diseña y construye soluciones tecnológicas para resolver problemas de su entorno"]},
+{n:"Inglés",c:["Se comunica oralmente en inglés como lengua extranjera","Lee diversos tipos de textos escritos en inglés como lengua extranjera","Escribe diversos tipos de textos en inglés como lengua extranjera"]},
+{n:"Arte y Cultura",c:["Aprecia de manera crítica manifestaciones artístico-culturales","Crea proyectos desde los lenguajes artísticos"]},
+{n:"Educación Física",c:["Se desenvuelve de manera autónoma a través de su motricidad","Asume una vida saludable","Interactúa a través de sus habilidades sociomotrices"]},
+{n:"Ciencias Sociales",c:["Construye interpretaciones históricas","Gestiona responsablemente el espacio y el ambiente","Gestiona responsablemente los recursos económicos"]},
+{n:"Educación Religiosa",c:["Construye su identidad como persona humana, amada por Dios, digna, libre y trascendente","Asume la experiencia del encuentro personal y comunitario con Dios"]},
+{n:"Educación para el Trabajo",c:["Gestiona proyectos de emprendimiento económico o social"]},
+{n:"Competencias transversales (opcional)",c:["Se desenvuelve en entornos virtuales generados por las TIC","Gestiona su aprendizaje de manera autónoma"]}];
+const GEN=[
+{i:["resolver problemas de cantidad","resolver problemas de regularidad, equivalencia y cambio","resolver problemas de forma, movimiento y localización","resolver problemas de gestión de datos e incertidumbre"],e:"Justifica sus procedimientos y propone estrategias propias para resolver situaciones nuevas",m:"reforzar la modelación de situaciones y la justificación de sus procedimientos"},
+{i:["comunicarse oralmente en su lengua materna","leer diversos tipos de textos escritos","escribir diversos tipos de textos"],e:"Se expresa con claridad, coherencia y uso adecuado del vocabulario",m:"reforzar la coherencia, la cohesión y la comprensión de las ideas de los textos"},
+{i:["construir su identidad valorando su historia personal y cultural","convivir y participar democráticamente respetando las normas y a los demás"],e:"Muestra autonomía, empatía y compromiso con el bien común",m:"fortalecer el respeto a las normas y la reflexión sobre sus actos"},
+{i:["indagar mediante métodos científicos para construir conocimientos","explicar el mundo físico basándose en conocimientos científicos","diseñar y construir soluciones tecnológicas para problemas de su entorno"],e:"Formula hipótesis, argumenta con fundamentos científicos y propone soluciones",m:"reforzar el uso de evidencias y la explicación de fenómenos"},
+{i:["comunicarse oralmente en inglés como lengua extranjera","leer diversos tipos de textos en inglés","escribir diversos tipos de textos en inglés"],e:"Usa el vocabulario y las estructuras del idioma con fluidez",m:"ampliar su vocabulario y practicar las estructuras gramaticales"},
+{i:["apreciar de manera crítica manifestaciones artístico-culturales","crear proyectos desde los lenguajes artísticos"],e:"Expresa ideas originales y creativas con dominio de técnicas artísticas",m:"explorar técnicas y desarrollar su creatividad"},
+{i:["desenvolverse de manera autónoma a través de su motricidad","asumir una vida saludable","interactuar a través de sus habilidades sociomotrices"],e:"Muestra buena coordinación, hábitos saludables y trabajo en equipo",m:"mejorar su coordinación motriz y su participación en las actividades"},
+{i:["construir interpretaciones históricas","gestionar responsablemente el espacio y el ambiente","gestionar responsablemente los recursos económicos"],e:"Analiza procesos históricos y geográficos con criterio y fundamento",m:"reforzar el análisis de fuentes y la comprensión de procesos históricos y espaciales"},
+{i:["construir su identidad como persona humana, amada por Dios, digna, libre y trascendente","asumir la experiencia del encuentro personal y comunitario con Dios"],e:"Vive y comparte valores de fe con respeto y coherencia",m:"fortalecer la reflexión sobre sus valores y su participación"},
+{i:["gestionar proyectos de emprendimiento económico o social"],e:"Planifica y ejecuta proyectos de forma creativa y responsable",m:"mejorar la planificación y el trabajo en equipo en sus proyectos"},
+{i:["desenvolverse en entornos virtuales generados por las TIC","gestionar su aprendizaje de manera autónoma"],e:"Utiliza las herramientas digitales y organiza su aprendizaje con autonomía",m:"organizar mejor su tiempo y hacer un uso responsable de las TIC"}];
+const ICON=["📐","📖","🤝","🔬","🔤","🎨","⚽","🌎","🙏","🛠️","💻"],HUE=[210,350,35,150,265,300,95,55,185,20,230];
+const pc=h=>{const s=.7,l=.9,a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return[f(0),f(8),f(4)]};
+const VP={
+s1:{"Siempre":["Asistió de manera regular durante todo el año escolar.","Cuenta con asistencia casi perfecta, sin inasistencias injustificadas.","Su asistencia constante favoreció la continuidad de sus aprendizajes."],"Ocasionalmente":["Presentó inasistencias ocasionales, en su mayoría justificadas.","Faltó en algunos períodos por motivos de salud.","Sus inasistencias fueron esporádicas por motivos familiares.","Las inasistencias afectaron parcialmente la continuidad de algunas sesiones."],"Casi nunca":["Presentó inasistencias frecuentes que afectaron sus aprendizajes.","Acumuló un alto porcentaje de inasistencias durante el año.","Se contactó a la familia por reiteradas inasistencias.","Se sugiere realizar seguimiento de su asistencia desde el inicio del año."]},
+s2:{"Siempre":["Llega puntualmente a todas las clases y actividades.","Respeta el horario de ingreso y el retorno del recreo.","Su puntualidad es un hábito que favorece su rendimiento."],"Ocasionalmente":["Presentó tardanzas ocasionales, principalmente a primera hora.","Llegó tarde algunos días por motivos de transporte.","Mejoró su puntualidad luego de conversar con tutoría."],"Casi nunca":["Presentó tardanzas reiteradas que afectaron el inicio de las clases.","Llega tarde con frecuencia por distancia o transporte.","Se coordinó con la familia para mejorar su puntualidad.","Requiere seguimiento de su hora de ingreso."]},
+s3:{"Siempre":["Justifica siempre sus inasistencias y tardanzas con documentos o comunicación del apoderado.","El apoderado comunica oportunamente los motivos de las faltas."],"Ocasionalmente":["Justifica algunas inasistencias, pero no todas.","El apoderado justifica con retraso las inasistencias.","En algunos casos las justificaciones no tienen sustento documentado."],"Casi nunca":["No presentó justificaciones por sus inasistencias o tardanzas.","Se citó al apoderado para regularizar las justificaciones pendientes.","Se desconocen los motivos de varias inasistencias."]}};
+const vc=k=>{const o=(VP[k]||{})[F[k]];return o?o.map(c=>`<button type="button" class="chip" data-chip="o_${k}" data-t="${esc(c)}">+ ${esc(c)}</button>`).join(""):'<span class="mut">Elige una opción para ver comentarios sugeridos.</span>'};
+function sug(i,j,l){const g=GEN[i],x=g.i[j];return({AD:"Demuestra un desempeño destacado al "+x+", con autonomía; "+g.e.charAt(0).toLowerCase()+g.e.slice(1)+".",A:"Logra el nivel esperado al "+x+", aplicando de forma adecuada los conocimientos y estrategias trabajados.",B:"Está en proceso de consolidar su capacidad para "+x+"; necesita "+g.m+" con el acompañamiento del docente.",C:"Se encuentra en inicio en su capacidad para "+x+"; presenta dificultades y necesita "+g.m+", con apoyo constante del docente."})[l]||""}
+const ESC=["AD","A","B","C"];
+const FREQ=["Siempre","Ocasionalmente","Casi nunca"];
+const AFECT=["Sí, en aprendizajes y comportamiento","Sí, en comportamiento","No ha sido afectado"];
+const P={
+fort:["Muestra responsabilidad y cumple con sus tareas.","Participa activamente en clase.","Trabaja bien en equipo.","Se expresa con claridad y seguridad.","Muestra liderazgo positivo.","Es creativo(a) y propone ideas.","Es respetuoso(a) con docentes y compañeros.","Destaca en actividades deportivas o artísticas.","Muestra interés por la lectura y la investigación."],
+deb:["Dificultad para mantener la atención en clase.","Requiere reforzar la comprensión lectora.","Presenta dificultad en el razonamiento matemático.","Muestra inseguridad al participar.","Requiere acompañamiento socioemocional.","Dificultad para organizar su tiempo y materiales.","Se sugiere evaluar posible necesidad visual o auditiva.","No se identifican debilidades significativas."],
+rel:["Se relaciona de manera cordial y respetuosa con sus compañeros.","Se integra con facilidad a los trabajos grupales.","Tiene un círculo reducido de amistades.","Presenta conflictos ocasionales que resuelve con mediación del docente.","Tiende a aislarse durante los recreos."],
+cd:["Cumple las normas de convivencia del aula.","Ocasionalmente incumple las normas, pero atiende a las indicaciones.","Requiere llamadas de atención frecuentes.","Muestra actitud respetuosa y solidaria.","Presentó faltas de conducta que requirieron citar al apoderado."],
+bar:["Limitado acceso a conectividad o materiales de estudio.","Inasistencias por motivos familiares o laborales.","Dificultades de aprendizaje aún sin diagnóstico.","Poco acompañamiento familiar.","Barreras de comunicación o de lenguaje.","No se identifican barreras significativas."],
+apo:["Tutoría individual.","Refuerzo académico en áreas con dificultad.","Evaluación psicopedagógica o derivación al psicólogo.","Ajustes razonables en actividades y evaluación.","Coordinación permanente con la familia.","No requiere apoyo adicional."],
+rec:["Continuar fortaleciendo sus logros y potenciar sus habilidades.","Reforzar hábitos de estudio y organización.","Mantener comunicación constante con la familia.","Fomentar su participación en actividades extracurriculares.","Ubicarlo cerca de la pizarra y supervisar su atención.","Derivar a tutoría o al servicio de psicología."]};
+const EX={
+fort:["Demuestra perseverancia frente a las dificultades.","Es solidario(a) y apoya a sus compañeros.","Muestra buena disposición para aprender de sus errores.","Destaca en el área de Matemática por su razonamiento lógico.","Destaca en Comunicación por su capacidad de lectura y redacción.","Participa en actividades de la institución (brigadas, deportes, arte, ciencia).","Es puntual, ordenado(a) y cuida sus materiales.","Maneja con soltura herramientas tecnológicas para aprender.","Muestra interés por el cuidado del ambiente."],
+deb:["Presenta dificultad para expresar sus ideas por escrito.","Se distrae con facilidad y requiere apoyo para concluir sus tareas.","Muestra baja tolerancia a la frustración.","Presenta timidez que limita su participación oral.","Evidencia signos de cansancio o falta de sueño con frecuencia.","Se observan cambios emocionales que requieren seguimiento por tutoría.","Dificultad para manejar el uso del celular o las redes sociales en clase.","No siempre presenta sus trabajos en la fecha indicada.","Requiere reforzar sus hábitos de estudio en casa."],
+rel:["Es aceptado(a) por el grupo y mantiene buenas relaciones con sus pares.","Muestra empatía y ayuda a resolver conflictos entre compañeros.","Prefiere trabajar de manera individual.","Se relaciona mejor con compañeros de otros grados o secciones.","Presenta dificultad para aceptar opiniones distintas.","Se observaron situaciones de burlas o rechazo que fueron atendidas por tutoría.","Mantiene un trato respetuoso en el recreo y en actividades fuera del aula.","Asume el rol de líder en el grupo de forma positiva."],
+cd:["Mantiene una conducta ejemplar durante las clases y las actividades escolares.","Respeta a docentes, compañeros y personal de la institución.","Usa un lenguaje adecuado y resuelve sus diferencias de forma pacífica.","Presentó llamadas de atención por uso inadecuado del celular.","Presentó tardanzas reiteradas que afectaron su conducta en clase.","Mostró mejora en su conducta a lo largo del año.","Requirió acompañamiento de tutoría para regular su comportamiento.","Ha cumplido con el uso correcto del uniforme y las normas institucionales."],
+bar:["Dificultades económicas que afectan la compra de materiales o la asistencia.","Responsabilidades laborales o del hogar que limitan su tiempo de estudio.","Distancia o dificultades de transporte hacia la escuela.","Dificultad en el dominio del castellano como segunda lengua.","Posible discapacidad o necesidad educativa especial sin evaluación.","Situaciones de violencia o conflicto en su entorno que afectan su bienestar emocional.","Problemas de salud que han interrumpido su asistencia.","Cambio frecuente de institución educativa o de residencia."],
+apo:["Reforzamiento en comprensión lectora y producción de textos.","Reforzamiento en resolución de problemas matemáticos.","Acompañamiento socioemocional por parte de tutoría o psicología.","Derivación al SAANEE o a un centro de salud para evaluación.","Material de estudio adicional o apoyo en el uso de recursos.","Seguimiento de asistencia y puntualidad con la familia.","Estrategias de enseñanza diferenciada y trabajo colaborativo.","Participación en programas de soporte de la institución o la UGEL."],
+rec:["Establecer metas académicas claras y hacer seguimiento periódico.","Promover su participación en cargos de responsabilidad (brigadier, delegado).","Fortalecer la lectura diaria y la práctica de resolución de problemas.","Realizar entrevistas con la familia al inicio del año para coordinar apoyos.","Brindar tutoría individual durante el primer bimestre.","Reforzar el control de asistencia y puntualidad desde el inicio.","Mantener estrategias de trabajo en equipo que favorezcan su integración.","Reconocer sus logros para fortalecer su autoestima y motivación.","Tener en cuenta los apoyos descritos en la sección VII."]};
+Object.keys(EX).forEach(k=>P[k].push(...EX[k]));
+const REQ=[["edad","Edad"],["hnos","Hermanos"],["q1","II.2"],["q2","II.3"],["q3","II.4"],["q4","II.5"],["fort","Fortalezas"],["deb","Debilidades"],["rel","Relación con compañeros"],["s1","Asistencia"],["s2","Puntualidad"],["s3","Justificación"],["cn","Nota de conducta"],["cd","Descripción de conducta"],["bar","Barrera"],["apo","Apoyo"],["rec","Recomendaciones"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let db;try{db=JSON.parse(localStorage.getItem("fichas27"))||{}}catch(e){db={}}
+db.groups=db.groups||{};db.fichas=db.fichas||{};
+let key=null,sid=null,F=null,tm;
+const save=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem("fichas27",JSON.stringify(db))}catch(e){}},200)};
+const say=t=>{const m=$("msg");m.textContent=t;m.style.display="block";clearTimeout(say.t);say.t=setTimeout(()=>m.style.display="none",4500)};
+const fich=id=>db.fichas[id]||(db.fichas[id]={anio:"2026"});
+const compKeys=()=>{const r=[];AREAS.slice(0,-1).forEach((a,i)=>a.c.forEach((c,j)=>r.push("n_"+i+"_"+j)));return r};
+function pend(f){const p=REQ.filter(([k])=>!f[k]).map(r=>r[1]);const n=compKeys().filter(k=>!f[k]).length;if(n)p.push(n+" competencia(s) sin calificar");return p}
+const sortKeys=()=>Object.keys(db.groups).sort((a,b)=>a.localeCompare(b,"es"));
+function renderGroups(){const ks=sortKeys();$("grp").innerHTML=ks.length?ks.map(k=>`<option value="${esc(k)}" ${k===key?"selected":""}>${esc(k.replace("|"," "))} de secundaria</option>`).join(""):"<option>(sin grupos: importa una lista)</option>";if(!key&&ks.length)key=ks[0];if(key)$("grp").value=key;renderList()}
+function renderList(){const L=db.groups[key]||[];const d=L.filter(s=>(db.fichas[s.id]||{}).done).length;$("prog").textContent=L.length?d+" de "+L.length+" fichas completadas":"";
+$("list").innerHTML=L.map(s=>{const f=db.fichas[s.id]||{};return `<button class="st ${s.id===sid?"on":""}" data-sid="${s.id}"><span>${esc(s.n)}</span><span class="tag">${f.done?"✓":""}</span></button>`}).join("")}
+function R(k,o){return o.map(x=>`<label class="op"><input type="radio" name="${k}" data-k="${k}" value="${esc(x)}" ${F[k]===x?"checked":""}>${esc(x)}</label>`).join("")}
+function TA(k,rows){return `<textarea data-k="${k}" rows="${rows||3}">${esc(F[k]||"")}</textarea><div class="chips">${P[k].map(c=>`<button type="button" class="chip" data-chip="${k}" data-t="${esc(c)}">+ ${esc(c)}</button>`).join("")}</div>`}
+function renderForm(){
+const s=db.groups[key].find(x=>x.id===sid);if(!s){$("main").innerHTML="";return}
+const [g,sec]=key.split("|");
+const Q=(k,t,o)=>`<tr><td>${t}</td><td>${R(k,o)}</td><td><input type="text" data-k="o_${k}" value="${esc(F["o_"+k])}"></td></tr>`;
+$("main").innerHTML=`
+<div class="card"><h2>${esc(s.n)} · ${g} ${esc(sec)}</h2><div id="pend"></div>
+<label class="dn"><input type="checkbox" id="done" data-k="done"> Marcar ficha como completada</label></div>
+<div class="card"><h2>I. Datos generales</h2><div class="row">
+<div><label class="f">Año que se reporta</label><input type="number" data-k="anio" value="${esc(F.anio)}"></div>
+<div><label class="f">Edad</label><input type="number" data-k="edad" min="10" max="20" value="${esc(F.edad)}"></div>
+<div><label class="f">Grado cursado</label><input type="text" value="${g} ${esc(sec)} de secundaria" disabled></div>
+<div><label class="f">N° de hermanos y lugar que ocupa</label><input type="text" data-k="hnos" placeholder="Ej.: 2 hermanos, ocupa el 1.er lugar" value="${esc(F.hnos)}"></div></div></div>
+<div class="card"><h2>II. Estudiante y familia</h2><div class="tw"><table>
+<tr><td>Vive con</td><td><label class="op"><input type="checkbox" data-k="vm" ${F.vm?"checked":""}>Madre</label><label class="op"><input type="checkbox" data-k="vp" ${F.vp?"checked":""}>Padre</label><label class="op"><input type="checkbox" data-k="vo" ${F.vo?"checked":""}>Otro familiar o cuidador</label></td><td><input type="text" data-k="o_v" value="${esc(F.o_v)}"></td></tr>
+${Q("q1","La familia participa de las actividades del aula o la escuela",FREQ)}
+${Q("q2","Existe comunicación fluida entre el docente y la familia",FREQ)}
+${Q("q3","La situación familiar ha afectado el desenvolvimiento del estudiante",AFECT)}
+${Q("q4","La familia brinda apoyo específico en aprendizaje y comportamiento",FREQ)}
+</table></div></div>
+<div class="card"><h2>III. Estudiante</h2>
+<label class="f">Fortalezas, cualidades o intereses destacados</label>${TA("fort")}
+<label class="f">Debilidades, limitaciones o necesidades (emocionales, físicas u otras)</label>${TA("deb")}
+<label class="f">Relación con compañeros en el aula, recreos y otras actividades</label>${TA("rel")}</div>
+<div class="card"><h2>IV. Estudiante y aprendizaje (competencias CNEB)</h2><p class="mut">Escala: AD (logro destacado), A (logro esperado), B (en proceso), C (en inicio).</p><div class="tw"><table>
+${AREAS.map((a,i)=>`<tr class="ar"><td colspan="2" style="background:hsla(${HUE[i]},75%,65%,.3)">${ICON[i]} ${a.n}</td></tr>${a.c.map((c,j)=>`<tr style="background:hsla(${HUE[i]},75%,65%,.1)"><td>${esc(c)}</td><td><select data-k="n_${i}_${j}"><option value="">–</option>${ESC.map(e=>`<option ${F["n_"+i+"_"+j]===e?"selected":""}>${e}</option>`).join("")}</select></td></tr><tr style="background:hsla(${HUE[i]},75%,65%,.1)"><td colspan="2"><textarea data-k="t_${i}_${j}" rows="2" placeholder="Descripción del logro: se sugiere al elegir la calificación; puedes editarla o escribir la tuya">${esc(F["t_"+i+"_"+j])}</textarea><button type="button" class="chip" data-sug="${i}_${j}">↻ Sugerir texto según la calificación</button></td></tr>`).join("")}<tr style="background:hsla(${HUE[i]},75%,65%,.1)"><td colspan="2"><input type="text" data-k="d_${i}" placeholder="Observación general de ${esc(a.n)} (opcional)" value="${esc(F["d_"+i])}"></td></tr>`).join("")}
+</table></div></div>
+<div class="card"><h2>V. Reporte de asistencia y puntualidad</h2><div class="tw"><table>
+${[["s1","El estudiante asiste a la escuela regularmente"],["s2","El estudiante llega puntualmente"],["s3","Cuando falta o llega tarde, justifica sus inasistencias o tardanzas"]].map(([k,t])=>`<tr><td>${t}</td><td>${R(k,FREQ)}</td><td><textarea data-k="o_${k}" rows="2" placeholder="Describa brevemente">${esc(F["o_"+k])}</textarea><div class="chips" id="vc_${k}">${vc(k)}</div></td></tr>`).join("")}
+</table></div></div>
+<div class="card"><h2>VI. Nota de conducta</h2><div class="row"><div style="max-width:160px"><label class="f">Nota obtenida</label><input type="text" data-k="cn" placeholder="Ej.: A o 18" value="${esc(F.cn)}"></div></div>
+<label class="f">Descripción</label>${TA("cd",2)}</div>
+<div class="card"><h2>VII. Barreras y apoyos educativos</h2>
+<label class="f">Barrera educativa que enfrenta el estudiante</label>${TA("bar",2)}
+<label class="f">Apoyo educativo que requiere el estudiante</label>${TA("apo",2)}</div>
+<div class="card"><h2>VIII. Recomendaciones para el nuevo grado</h2>${TA("rec")}
+<button class="p" id="expOne" style="margin-top:10px">Exportar PDF de este estudiante</button></div>`;
+$("done").checked=!!F.done;status()}
+function status(){const p=pend(F),e=$("pend");e.className=p.length?"":"ok";e.textContent=p.length?(F.done?"Marcada como completada, pero aún faltan campos: ":"Pendiente: ")+p.join(", ")+".":"Ficha completa."+(F.done?"":" Ya puedes marcarla como completada.")}
+document.addEventListener("input",ev=>{const t=ev.target,k=t.dataset&&t.dataset.k;if(!k||!F)return;F[k]=t.type==="checkbox"?t.checked:t.value;save();if(/^s[123]$/.test(k)){const d=$("vc_"+k);if(d)d.innerHTML=vc(k)}if(k==="done")renderList();status()});
+document.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;
+if(b.dataset.sid){sid=b.dataset.sid;F=fich(sid);renderList();renderForm();return}
+if(b.dataset.sug){const [i,j]=b.dataset.sug.split("_"),l=F["n_"+i+"_"+j];if(!l){say("Primero elige la calificación.");return}const tk="t_"+i+"_"+j;F[tk]=sug(+i,+j,l);document.querySelector(`textarea[data-k="${tk}"]`).value=F[tk];save();return}
+if(b.dataset.chip){const k=b.dataset.chip;F[k]=(F[k]?F[k].trim()+" ":"")+b.dataset.t;document.querySelector(`textarea[data-k="${k}"]`).value=F[k];save();status()}});
+$("grp").onchange=e=>{key=e.target.value;sid=null;F=null;$("main").innerHTML='<div class="card"><p>Selecciona un estudiante.</p></div>';renderList()};
+$("imp").onclick=()=>{const g=$("ig").value,s=($("is").value.trim()||"A").toUpperCase(),k=g+"|"+s;const names=$("it").value.split("\n").map(x=>x.trim()).filter(Boolean);if(!names.length){say("Pega al menos un nombre.");return}
+const L=db.groups[k]||(db.groups[k]=[]);let n=0;names.forEach(x=>{if(!L.some(y=>y.n===x)){L.push({id:"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:x});n++}});
+key=k;sid=null;F=null;$("it").value="";save();renderGroups();say(n+" estudiante(s) agregados a "+g+" "+s)};
+let armed=false;$("clr").onclick=()=>{if(!key)return;if(!armed){armed=true;$("clr").textContent="¿Seguro? Se borran lista y fichas";setTimeout(()=>{armed=false;$("clr").textContent="Vaciar este grupo"},4000);return}
+armed=false;$("clr").textContent="Vaciar este grupo";db.groups[key].forEach(s=>delete db.fichas[s.id]);delete db.groups[key];key=null;sid=null;F=null;$("main").innerHTML="";save();renderGroups()};
+const NORM=s=>String(s==null?"":s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().trim();
+const tc=s=>s.toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase());
+const WG={PRIMER:1,SEGUND:2,TERCER:3,CUART:4,QUINT:5};
+function gs(name,rows){let s=NORM(name),m=s.match(/([1-5])\s*(?:[°º]|RO|DO|ER|TO|VO|MO)?\s*(?:GRADO|ANO)?\W*(?:SECCION)?\W*([A-Z])(?![A-Z])/);if(m)return[m[1],m[2]];
+m=s.match(/(PRIMER|SEGUND|TERCER|CUART|QUINT)O?\b\W*(?:GRADO|ANO)?\W*(?:SECCION)?\W*([A-Z])(?![A-Z])/);if(m)return[WG[m[1]],m[2]];
+const t=rows.slice(0,12).map(r=>(r||[]).map(NORM).join(" ")).join(" | ");const a=t.match(/GRADO\W*([1-5])/)||t.match(/([1-5])\s*[°º]?\s*(?:GRADO|ANO)/),b=t.match(/SECCION\W*([A-Z])(?![A-Z])/);if(a&&b)return[a[1],b[1]];return null}
+function pn(rows){let h=-1;for(let i=0;i<Math.min(rows.length,20);i++){if((rows[i]||[]).some(c=>/APELLIDO|NOMBRE|ESTUDIANTE|ALUMNO/.test(NORM(c)))){h=i;break}}const out=[];
+if(h>=0){const H=rows[h].map(NORM),f=re=>H.findIndex(x=>re.test(x));
+const ip=f(/APELLIDO\s*PATERNO|AP\.?\s*PATERNO|PRIMER APELLIDO|^PATERNO/),im=f(/APELLIDO\s*MATERNO|AP\.?\s*MATERNO|SEGUNDO APELLIDO|^MATERNO/),ia=f(/^APELLIDOS?$/),inn=f(/^(NOMBRES?|PRENOMBRES?)$/),ifu=f(/APELLIDOS?\s*Y\s*NOMBRES?|NOMBRES?\s*Y\s*APELLIDOS?|ESTUDIANTE|ALUMNO|NOMBRE COMPLETO/);
+for(let i=h+1;i<rows.length;i++){const r=rows[i]||[],g=j=>j>=0&&r[j]!=null?String(r[j]).trim().replace(/\s+/g," "):"";let n="";
+if((ip>=0||im>=0||ia>=0)&&inn>=0){const ap=[g(ip),g(im)].filter(Boolean).join(" ")||g(ia),nm=g(inn);if(!ap&&!nm)continue;n=nm?ap.toUpperCase()+", "+tc(nm):ap.toUpperCase()}else if(ifu>=0)n=g(ifu);else continue;
+if(!n||/^\d+$/.test(n)||/^(TOTAL|DOCENTE|TUTOR|VARONES|MUJERES)/.test(NORM(n)))continue;out.push(n)}}
+if(!out.length){let best=-1,bc=0;const w=Math.max(0,...rows.map(r=>(r||[]).length)),RX=/[A-Za-zÁÉÍÓÚÑáéíóúñ]{2,}\s+[A-Za-zÁÉÍÓÚÑáéíóúñ]{2,}/;for(let j=0;j<w;j++){const c=rows.filter(r=>r&&typeof r[j]==="string"&&RX.test(r[j])).length;if(c>bc){bc=c;best=j}}if(bc>=3)rows.forEach(r=>{const v=r&&r[best];if(typeof v==="string"&&RX.test(v))out.push(v.trim().replace(/\s+/g," "))})}
+return out}
+$("xl").onclick=()=>$("xf").click();
+$("xf").onchange=async e=>{const fl=e.target.files[0];e.target.value="";if(!fl)return;if(!window.XLSX){say("No se pudo cargar el lector de Excel. Revisa tu conexión a internet.");return}
+try{const wb=XLSX.read(await fl.arrayBuffer(),{type:"array"}),res=[],skip=[];let first=null;
+wb.SheetNames.forEach(sn=>{const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:"",raw:false});const x=gs(sn,rows)||(wb.SheetNames.length===1?gs(fl.name.replace(/\.[^.]+$/,""),rows):null);
+if(!x){skip.push(sn+" (no se identificó grado y sección)");return}const names=pn(rows);if(!names.length){skip.push(sn+" (no se encontraron estudiantes)");return}
+const k=x[0]+"°|"+x[1],L=db.groups[k]||(db.groups[k]=[]);let n=0;names.forEach(nm=>{if(!L.some(y=>y.n===nm)){L.push({id:"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:nm});n++}});
+res.push(x[0]+"° "+x[1]+": "+n+" estudiantes");first=first||k});
+if(first){key=first;sid=null;F=null;$("main").innerHTML='<div class="card"><p>Selecciona un estudiante.</p></div>';save();renderGroups()}
+$("imres").innerHTML=(res.length?"<b>Importado:</b><br>"+res.map(esc).join("<br>"):"")+(skip.length?"<br><b>Omitido:</b><br>"+skip.map(esc).join("<br>"):"");
+say(res.length?res.length+" hoja(s) importadas.":"No se importó ninguna hoja.")}catch(err){say("No se pudo leer el archivo. Verifica que sea un Excel válido.")}};
+let arm2=false;const L2="Borrar todos los datos (empezar desde cero)";$("clrAll").onclick=()=>{if(!arm2){arm2=true;$("clrAll").textContent="¿Seguro? Se borra TODO";setTimeout(()=>{arm2=false;$("clrAll").textContent=L2},4000);return}arm2=false;$("clrAll").textContent=L2;db={groups:{},fichas:{}};key=null;sid=null;F=null;try{localStorage.removeItem("fichas27")}catch(e){}$("main").innerHTML='<div class="card"><p>Importa una lista de estudiantes y selecciona uno para empezar la ficha.</p></div>';renderGroups();say("Datos borrados. Puedes empezar desde cero.")};
+document.addEventListener("click",ev=>{if(ev.target.id==="expOne")exportPdf([db.groups[key].find(x=>x.id===sid)]);if(ev.target.id==="expSec"){const L=db.groups[key]||[];if(!L.length){say("Primero importa la lista de estudiantes.");return}exportPdf(L)}});
+const LOGO="data:image/jpeg;base64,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";
+const HT="NORMA TÉCNICA QUE REGULA EL AÑO ESCOLAR 2027 EN LAS INSTITUCIONES Y PROGRAMAS EDUCATIVOS PÚBLICOS Y PRIVADOS DE LA EDUCACIÓN BÁSICA";
+function hdr(doc){doc.setDrawColor(110);doc.setLineWidth(.25);doc.setTextColor(20);doc.rect(14,8,182,20);doc.line(73,8,73,28);doc.line(166.5,8,166.5,28);
+try{doc.addImage(LOGO,"JPEG",16.5,12.1,54,11.85)}catch(e){}
+doc.setFont("helvetica","bold");doc.setFontSize(7);doc.text("NORMA TÉCNICA",119.75,13,{align:"center"});
+doc.setFont("helvetica","normal");doc.setFontSize(6);doc.text(doc.splitTextToSize(HT,86),119.75,17.5,{align:"center",lineHeightFactor:1.25});
+doc.setFontSize(7);doc.text("Código",181.25,13,{align:"center"});doc.text("-",181.25,20,{align:"center"})}
+function drawFicha(doc,s,f){
+const [g,sec]=key.split("|"),W=doc.internal.pageSize.getWidth();let y;
+hdr(doc);doc.setFont("helvetica","bold");doc.setFontSize(12);
+doc.text("ANEXO N° 3",W/2,38,{align:"center"});doc.text("FICHA DE TRAYECTORIA EDUCATIVA DEL ESTUDIANTE",W/2,44,{align:"center"});doc.text("AÑO "+(f.anio||"202__"),W/2,50,{align:"center"});y=54;
+const T=(title,head,body,o)=>{doc.setFont("helvetica","bold");doc.setFontSize(10);if(y>265){doc.addPage();y=15}doc.text(title,14,y+2);doc.autoTable(Object.assign({startY:y+4,head:head,body:body,theme:"grid",styles:{fontSize:8.5,cellPadding:1.8,textColor:20,lineColor:130,lineWidth:.2},headStyles:{fillColor:[225,225,225],textColor:20},margin:{left:14,right:14,top:15}},o||{}));y=doc.lastAutoTable.finalY+5};
+const X=(f2,o)=>o.map(x=>(f2===x?"(X) ":"( ) ")+x).join("   ");
+const tx=(k)=>f[k]||"-";
+T("I. DATOS GENERALES",null,[["Nombres y apellidos",s.n],["Edad",tx("edad")],["Grado cursado",g+" "+sec+" de secundaria"],["N° de hermanos y lugar que ocupa",tx("hnos")]],{columnStyles:{0:{cellWidth:60,fontStyle:"bold"}}});
+const vive=[f.vm&&"Madre",f.vp&&"Padre",f.vo&&"Otro familiar o cuidador"].filter(Boolean).join(", ")||"-";
+T("II. ESTUDIANTE Y FAMILIA",[["Ítems","Alternativas","Observaciones"]],[["El estudiante vive con",vive,f.o_v||""],["La familia participa de las actividades del aula/escuela",X(f.q1,FREQ),f.o_q1||""],["Existe comunicación fluida entre el docente y la familia",X(f.q2,FREQ),f.o_q2||""],["La situación familiar ha afectado el desenvolvimiento del estudiante en la escuela",X(f.q3,AFECT),f.o_q3||""],["La familia brinda apoyo específico en aprendizaje y comportamiento",X(f.q4,FREQ),f.o_q4||""]],{columnStyles:{0:{cellWidth:55},1:{cellWidth:75}}});
+T("III. ESTUDIANTE",[["Fortalezas, cualidades o intereses destacados"]],[[tx("fort")]]);
+T("",[["Debilidades, limitaciones o necesidades (emocionales, físicas u otras)"]],[[tx("deb")]]);
+T("",[["Relación con compañeros en el aula, recreos y otras actividades"]],[[tx("rel")]]);
+const body=[];AREAS.forEach((a,i)=>{const cs=a.c.map((c,j)=>[c,f["n_"+i+"_"+j]||"-",f["t_"+i+"_"+j]||""]);if(i===AREAS.length-1&&!cs.some(c=>c[1]!=="-")&&!f["d_"+i])return;
+body.push([{content:a.n,colSpan:3,styles:{fontStyle:"bold",fillColor:pc(HUE[i])}}]);cs.forEach(c=>body.push(c));if(f["d_"+i])body.push([{content:"Observación del área: "+f["d_"+i],colSpan:3,styles:{fontStyle:"italic"}}])});
+T("IV. ESTUDIANTE Y APRENDIZAJE",[["Área / Competencia","Calif.","Descripción de los logros obtenidos"]],body,{columnStyles:{0:{cellWidth:62},1:{cellWidth:14,halign:"center"}}});
+T("V. REPORTE DE ASISTENCIA Y PUNTUALIDAD",[["Ítems","Alternativas","Describa brevemente"]],[["El estudiante asiste a la escuela regularmente",X(f.s1,FREQ),f.o_s1||""],["El estudiante llega puntualmente",X(f.s2,FREQ),f.o_s2||""],["Cuando falta o llega tarde, justifica su tardanza o inasistencias",X(f.s3,FREQ),f.o_s3||""]],{columnStyles:{0:{cellWidth:55},1:{cellWidth:70}}});
+T("VI. NOTA DE CONDUCTA",[["Nota obtenida","Descripción"]],[[tx("cn"),tx("cd")]],{columnStyles:{0:{cellWidth:30}}});
+T("VII. BARRERAS Y APOYOS EDUCATIVOS",[["Barrera educativa que enfrenta el estudiante"]],[[tx("bar")]]);
+T("",[["Apoyo educativo que requiere el estudiante"]],[[tx("apo")]]);
+T("VIII. RECOMENDACIONES PARA EL NUEVO GRADO",null,[[tx("rec")]]);
+}
+async function exportPdf(L){
+if(!window.jspdf||!window.jspdf.jsPDF){say("No se pudo cargar el generador de PDF.");return}
+let dl=null;try{dl=window.claude?await claude.use("downloads"):null}catch(e){}
+const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+L.forEach((s,i)=>{if(i)doc.addPage();const from=doc.getNumberOfPages();drawFicha(doc,s,db.fichas[s.id]||{anio:"2026"});const to=doc.getNumberOfPages();
+for(let p=from;p<=to;p++){doc.setPage(p);doc.setFont("helvetica","normal");doc.setFontSize(8);doc.text(s.n+" – Página "+(p-from+1)+" de "+(to-from+1),105,290,{align:"center"})}});
+const slug=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"");
+const name=L.length===1?"Ficha_"+slug(L[0].n)+".pdf":"Fichas_"+slug(key.replace("|","_"))+"_secundaria.pdf";
+const blob=doc.output("blob");
+const local=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);say("PDF descargado: "+name)};
+if(!dl){local();return}
+try{await dl.save({filename:name,data:blob});say("PDF listo: "+name)}catch(e){if(e&&e.code==="declined")say("Descarga cancelada.");else local()}}
+renderGroups();
+</script>
+</body>
+</html>
